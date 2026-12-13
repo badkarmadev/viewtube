@@ -39,7 +39,7 @@ class AdBlockEngine private constructor(
         private const val TAG = "ViewTube/AdBlock"
         /** Own page scripts, appended after the filter-list rules on YouTube hosts. */
         val JS_ASSETS = listOf("js/player-guard.js", "js/app-upsell.js", "js/autoplay-sound.js", "js/media-bridge.js", "js/sponsorblock.js",
-            "js/dislikes.js", "js/shorts-auto.js", "js/theme.js",
+            "js/dislikes.js", "js/shorts-auto.js", "js/theme.js", "js/fullscreen-zoom.js",
         )
 
         /**

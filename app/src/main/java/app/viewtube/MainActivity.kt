@@ -527,6 +527,11 @@ class MainActivity : ComponentActivity() {
         }
 
         web.webChromeClient = object : WebChromeClient() {
+            // A <video> without a poster gets WebView's own grey "play" picture while it loads or
+            // switches quality. Transparent instead: the page's thumbnail (media-bridge.js) shows.
+            override fun getDefaultVideoPoster(): android.graphics.Bitmap =
+                android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+
             override fun onProgressChanged(view: WebView, newProgress: Int) {
                 if (::splash.isInitialized) splash.progress(newProgress)
             }

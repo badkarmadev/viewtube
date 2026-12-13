@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- **Pinch to fill** in full screen, as in the YouTube app: spread two fingers and the video fills the screen
+  without black bars; pinch to get the original size back.
+- While a video loads or switches quality, its thumbnail is shown instead of WebView's grey "play" placeholder.
+
 ## 1.0.0 — first release
 
 - **No ads** on m.youtube.com: AdGuard Scriptlets 3.0.1 and YouTube rules from AdGuard Base, Cookie Notices,

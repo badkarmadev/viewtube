@@ -70,6 +70,8 @@ toggle sits at the bottom of the Shorts buttons (red = on).
 **And** —
 sign in with Google (the WebView introduces itself as Chrome) ·
 turn the phone to landscape for full screen, back to portrait to leave it ·
+in full screen, spread two fingers to fill the screen without black bars, pinch to go back ·
+the video's own thumbnail while it loads or switches quality, instead of WebView's grey placeholder ·
 sound on autoplay ·
 light or dark theme following your YouTube setting, header included ·
 a splash screen with a real loading bar ·
@@ -146,7 +148,7 @@ The app checks GitHub for a new release once a day and offers it in a dialog and
 | [`NetworkBanner.kt`](app/src/main/java/app/viewtube/NetworkBanner.kt), [`AppUpdateFlow.kt`](app/src/main/java/app/viewtube/AppUpdateFlow.kt) | The connection bar; new releases on GitHub |
 | [`assets/scriptlets`](app/src/main/assets/scriptlets) | `scriptlets.corelibs.json` from `@adguard/scriptlets` (3.0.1, 114 scriptlets) |
 | [`assets/filters`](app/src/main/assets/filters) | `adguard-youtube.txt`, `ubo-youtube.txt` (generated), `custom.txt` (hand-written, never updated) |
-| [`assets/js`](app/src/main/assets/js) | Page scripts: `media-bridge`, `sponsorblock`, `dislikes`, `shorts-auto`, `theme`, `player-guard` (mutes and skips an ad that slips through), `autoplay-sound`, `app-upsell` |
+| [`assets/js`](app/src/main/assets/js) | Page scripts: `media-bridge`, `sponsorblock`, `dislikes`, `shorts-auto`, `theme`, `fullscreen-zoom`, `player-guard` (mutes and skips an ad that slips through), `autoplay-sound`, `app-upsell` |
 | [`tools/update-filters.mjs`](tools/update-filters.mjs) | Refreshes the bundled lists and scriptlets (Node.js 18+, npm) |
 
 ## Privacy

@@ -78,6 +78,35 @@
   document.addEventListener('seeked', () => report(true), true);
   setInterval(report, 1000); // SPA navigation away from /watch does not always fire a media event
 
+  // ---- poster ------------------------------------------------------------------------------
+  // While the video loads or switches quality the <video> shows its poster. The player sets none,
+  // so it is the video's thumbnail here: maxresdefault, or hqdefault when there is no such size
+  // (YouTube then answers with a 120x90 placeholder).
+  const posters = {}; // id -> url
+  const setPoster = () => {
+    const v = video();
+    const p = player();
+    let id = '';
+    try { id = (onWatch() && p && p.getVideoData && p.getVideoData().video_id) || ''; } catch (e) {}
+    if (!v || !id) return;
+    const url = posters[id];
+    if (url) {
+      if (v.getAttribute('poster') !== url) v.setAttribute('poster', url);
+      return;
+    }
+    if (url === '') return; // being probed
+    posters[id] = '';
+    const img = new Image();
+    img.onload = () => {
+      posters[id] = img.naturalWidth > 120 ? img.src : 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+      setPoster();
+    };
+    img.onerror = () => { posters[id] = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; setPoster(); };
+    img.src = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
+  };
+  document.addEventListener('loadstart', setPoster, true);
+  setInterval(setPoster, 1000);
+
   // ---- commands from the system media controls -------------------------------------------
   // YouTube registers Media Session handlers (next / previous track ...) that WebView never
   // surfaces; they are recorded here so the notification buttons can use them.

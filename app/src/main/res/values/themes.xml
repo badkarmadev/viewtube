@@ -1,0 +1,9 @@
+<resources>
+    <!-- WebView reports prefers-color-scheme from the theme: light here, dark in values-night. -->
+    <style name="Base.ViewTube" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.ViewTube" parent="Base.ViewTube">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorBackground">@color/window_background</item>
+    </style>
+</resources>

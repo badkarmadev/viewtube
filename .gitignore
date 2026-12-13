@@ -1,0 +1,20 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+
+# Signing keys and their passwords: never commit these
+*.keystore
+*.jks
+keystore.properties
+
+# Local files
+i.svg
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Release APKs
+dist/

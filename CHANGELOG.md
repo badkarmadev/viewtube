@@ -1,0 +1,17 @@
+# Changelog
+
+## 1.0.0 — first release
+
+- **No ads** on m.youtube.com: AdGuard Scriptlets 3.0.1 and YouTube rules from AdGuard Base, Cookie Notices,
+  Mobile App Banners, uBlock filters and Quick fixes, uBO scriptlets translated to AdGuard; network rules for
+  the page and its Service Worker.
+- **Rule updates** in the app, once a day: a dialog and a notification, "Обновить" or "Закрыть".
+- **Background play** with the screen off, **picture-in-picture** on leaving the app or with a button in the player,
+  **media controls** in the notification shade and on the lock screen.
+- **SponsorBlock**: sponsor, self-promotion and interaction reminders skipped with "Undo"; every category marked
+  on the progress bar in the extension's colours.
+- **Return YouTube Dislike**: dislike counts on videos; a dislike button with the count on Shorts.
+- **Auto-advancing Shorts** with an on-screen toggle.
+- Google sign-in, full screen on rotation, sound on autoplay, the screen kept on while playing.
+- Light or dark theme following the YouTube setting; a splash screen with a loading bar; a connection bar.
+- **App updates**: the latest GitHub release is checked once a day and offered in a dialog and a notification.

@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">ViewTube</string>
+    <string name="pip_play">Воспроизвести</string>
+    <string name="pip_pause">Пауза</string>
+    <string name="media_prev">Предыдущее</string>
+    <string name="media_next">Следующее</string>
+    <string name="media_channel">Воспроизведение</string>
+
+    <string name="network_lost">Нет подключения к интернету</string>
+    <string name="network_restored">Подключение восстановлено</string>
+
+    <string name="filters_update_title">Доступно обновление фильтров</string>
+    <string name="filters_update_intro">Изменились правила блокировки рекламы для YouTube:</string>
+    <string name="filters_update_rules">+%1$d / −%2$d правил</string>
+    <string name="filters_update_apply">Обновить</string>
+    <string name="filters_update_skip">Закрыть</string>
+    <string name="filters_update_failed">Не удалось обновить фильтры</string>
+    <string name="filters_updated">Фильтры обновлены</string>
+    <string name="filters_up_to_date">Фильтры уже актуальны</string>
+    <string name="filters_channel">Обновления фильтров</string>
+    <string name="filters_updated_later">Фильтры обновлены, применятся после перезапуска видео</string>
+    <string name="app_update_channel">Обновления приложения</string>
+    <string name="app_update_title">Доступна новая версия ViewTube</string>
+    <string name="app_update_text">Вышла версия %1$s (у вас %2$s). Скачайте APK со страницы релиза на GitHub и установите поверх текущей версии — настройки и вход в аккаунт сохранятся.</string>
+    <string name="app_update_short">Версия %1$s — скачать на GitHub</string>
+    <string name="app_update_download">Скачать</string>
+    <string name="app_update_later">Позже</string>
+</resources>

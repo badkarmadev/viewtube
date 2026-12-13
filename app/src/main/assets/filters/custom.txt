@@ -1,0 +1,94 @@
+! Title: ViewTube — own rules for m.youtube.com
+! Syntax: AdGuard (https://adguard.com/kb/general/ad-filtering/create-own-filters/)
+! uBO "##+js(...)" lines are also accepted; their scriptlet names are resolved through the AdGuard alias table.
+!
+! Most of these are uBlock Origin rules (uBlockOrigin/uAssets, GPL-3.0) rewritten into AdGuard
+! scriptlet syntax, because the AdGuard Scriptlets library has a different argument order.
+
+! ============================================================
+! Network: ad servers and ad-telemetry endpoints
+! ============================================================
+||doubleclick.net^
+||googlesyndication.com^
+||googleadservices.com^
+||googletagservices.com^
+||imasdk.googleapis.com^
+||youtube.com/pagead/
+||youtube.com/api/stats/ads
+||youtube.com/ptracking
+||youtube.com/get_midroll_
+||youtube.com/youtubei/v1/player/ad_break
+||m.youtube.com/*/ad.js
+! uBO/AdGuard: ad video segments served from googlevideo
+||googlevideo.com/videoplayback*ctier=L&*%2Cxpc%2Cctier%2C$domain=m.youtube.com|www.youtube.com
+||googlevideo.com/initplayback?source=youtube&*c=TVHTML5&*oad=
+
+! ============================================================
+! Scriptlets: strip ads from player responses
+! ============================================================
+! ytInitialPlayerResponse is parsed from inline script on the first page load,
+! every later SPA navigation goes through fetch(): those are pruned below.
+!
+! uBO: m.youtube.com##+js(json-prune-fetch-response, endpoint.watchEndpoint.unserializedPrefetchData.playerResponse.*, , propsToMatch, /resolve_url?)
+m.youtube.com#%#//scriptlet('json-prune-fetch-response', 'endpoint.watchEndpoint.unserializedPrefetchData.playerResponse.playerAds endpoint.watchEndpoint.unserializedPrefetchData.playerResponse.adPlacements endpoint.watchEndpoint.unserializedPrefetchData.playerResponse.adSlots', '', '/resolve_url?')
+! uBO: www.youtube.com##+js(trusted-rpfr, '"adSlots"', '"no_ads"', /get_watch?) — m.youtube.com uses the same combined endpoint
+m.youtube.com#%#//scriptlet('trusted-replace-fetch-response', '/"adPlacements"/g', '"no_ads"', '/get_watch?')
+m.youtube.com#%#//scriptlet('trusted-replace-fetch-response', '/"adSlots"/g', '"no_ads"', '/get_watch?')
+m.youtube.com#%#//scriptlet('trusted-replace-fetch-response', '/"playerAds"/g', '"no_ads"', '/get_watch?')
+! uBO: playerResponse.adPlacements via XHR (embedded / legacy paths)
+m.youtube.com#%#//scriptlet('trusted-replace-xhr-response', '/"adPlacements"/g', '"no_ads"', '/\/player(?:\?.+)?$/')
+! uBO: Shorts feed — remove sponsored reels
+youtube.com#%#//scriptlet('json-prune-fetch-response', 'reelWatchSequenceResponse.entries.[-].command.reelWatchEndpoint.adClientParams.isAd entries.[-].command.reelWatchEndpoint.adClientParams.isAd', '', 'reel_watch_sequence?')
+! uBO: "YouTube Premium" upsell dialog
+youtube.com#%#//scriptlet('json-prune', 'auxiliaryUi.messageRenderers.upsellDialogRenderer')
+youtube.com#%#//scriptlet('set-constant', 'ytInitialPlayerResponse.auxiliaryUi.messageRenderers.upsellDialogRenderer', 'undefined')
+! uBO: search results / home feed ad slots in JSON
+m.youtube.com#%#//scriptlet('json-prune-fetch-response', '$..contents[?(@.adSlotRenderer)]', '', '/youtubei/v1/(browse|search|next)/')
+! uBO: speed up the player's anti-adblock wait timer
+m.youtube.com#%#//scriptlet('adjust-setTimeout', '[native code]', '17000', '0.001')
+
+! ============================================================
+! Cosmetic: m.youtube.com ad containers (EasyList-style)
+! ============================================================
+m.youtube.com##ad-slot-renderer
+m.youtube.com##ytm-rich-item-renderer:has(> ad-slot-renderer)
+m.youtube.com##ytm-item-section-renderer:has(> lazy-list > ad-slot-renderer:only-child)
+m.youtube.com##ytm-promoted-sparkles-web-renderer
+m.youtube.com##ytm-promoted-sparkles-text-search-renderer
+m.youtube.com##ytm-promoted-video-renderer
+m.youtube.com##ytm-companion-ad-renderer
+m.youtube.com##ytm-companion-slot
+m.youtube.com##ytm-display-ad-renderer
+m.youtube.com##ytm-in-feed-ad-layout-renderer
+m.youtube.com##ytm-merch-shelf-renderer
+m.youtube.com##ytm-paid-content-overlay-renderer
+m.youtube.com##ytm-mealbar-promo-renderer
+m.youtube.com##ytm-watch-metadata-app-promo-renderer
+m.youtube.com##ytm-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"]
+m.youtube.com##ytm-reel-shelf-renderer:has(ad-slot-renderer)
+m.youtube.com##.ytp-ad-overlay-container
+m.youtube.com##.ytp-ad-overlay-slot
+m.youtube.com##.ytp-ad-image-overlay
+m.youtube.com##.ytp-featured-product
+m.youtube.com##.ytp-suggested-action
+m.youtube.com##.ytp-paid-content-overlay
+m.youtube.com##yt-mealbar-promo-renderer
+! "Open in the app" bottom sheet
+m.youtube.com#$#body > c3-overlay.bottom-sheet-overlay-scrim { display: none !important; }
+m.youtube.com#$#body[modal-open-body] { position: unset !important; }
+
+! ============================================================
+! Annoyances: native-app upsell
+! ============================================================
+! "App" button that replaces sign-in in the top bar (experiment flag)
+m.youtube.com#%#//scriptlet('set-constant', 'yt.config_.EXPERIMENT_FLAGS.mweb_app_upsell_button', 'false')
+m.youtube.com#%#//scriptlet('set-constant', 'yt.config_.EXPERIMENT_FLAGS.mweb_app_upsell_button_direct_to_app', 'false')
+
+! ---- ViewTube layout fixes
+! The top bar must never be see-through over the scrolling watch page: page background + blur.
+! --vt-page-bg is set by theme.js (the page's own background, light or dark).
+! On the watch page YouTube paints the bar dark with white icons even in the light theme; it
+! follows the page instead (icons in the page's text colour).
+! Not on Shorts: there it is transparent over the video and the Short's own menu button sits under it.
+m.youtube.com#$#ytm-mobile-topbar-renderer:not(.shorts-topbar), ytm-mobile-topbar-renderer:not(.shorts-topbar) header.mobile-topbar-header { background-color: var(--vt-page-bg, rgba(15,15,15,.92)) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+m.youtube.com#$#ytm-mobile-topbar-renderer:not(.shorts-topbar) header.mobile-topbar-header .yt-icon-shape { color: var(--vt-page-fg, #fff) !important; }

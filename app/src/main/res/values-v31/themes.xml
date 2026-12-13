@@ -1,0 +1,10 @@
+<resources>
+    <!-- Android 12+ system splash: same background and logo (no white icon plate) as the app's own
+         loading screen (SplashOverlay), so one turns into the other without a jump. -->
+    <style name="Theme.ViewTube" parent="Base.ViewTube">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

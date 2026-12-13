@@ -1,0 +1,8 @@
+<resources>
+    <!-- vtf.kz logo red -->
+    <color name="logo_red">#E31E24</color>
+    <color name="icon_background">#FFFFFF</color>
+    <!-- Window / splash background, as YouTube's light theme (dark one in values-night) -->
+    <color name="window_background">#FFFFFF</color>
+    <color name="splash_track">#1F000000</color>
+</resources>

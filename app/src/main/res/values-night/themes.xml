@@ -1,0 +1,3 @@
+<resources>
+    <style name="Base.ViewTube" parent="android:Theme.Material.NoActionBar" />
+</resources>

@@ -39,6 +39,32 @@
   if (screen.orientation) screen.orientation.addEventListener('change', onOrientation);
   else window.addEventListener('orientationchange', onOrientation);
 
+  // ---- Shorts after a rotation ------------------------------------------------------------
+  // Back from landscape, the Shorts player keeps the <video> sized for landscape: it ends up
+  // shifted up with a black band below. One more "resize" once the window has settled makes the
+  // player lay it out again. For a few seconds after a rotation a check also catches a stale
+  // layout the events missed (only then: a landscape Short is letterboxed on purpose).
+  let rotatedAt = 0;
+  const onShorts = () => location.pathname.startsWith('/shorts/');
+  const relayout = () => window.dispatchEvent(new Event('resize'));
+  const afterRotation = () => {
+    rotatedAt = Date.now();
+    if (!onShorts()) return;
+    for (const ms of [300, 800, 1500]) setTimeout(relayout, ms);
+  };
+  if (screen.orientation) screen.orientation.addEventListener('change', afterRotation);
+  window.addEventListener('orientationchange', afterRotation);
+  setInterval(() => {
+    if (!onShorts() || document.fullscreenElement || Date.now() - rotatedAt > 5000) return;
+    const v = document.querySelector('.html5-video-container video, video.video-stream');
+    const box = v && v.parentElement;
+    if (!v || !box || !v.offsetHeight) return;
+    const r = v.getBoundingClientRect();
+    const c = box.getBoundingClientRect();
+    // Right after a rotation a gap above or below the video means a stale layout.
+    if (c.height > 100 && (r.top < c.top - 2 || r.bottom < c.bottom - 2)) relayout();
+  }, 1000);
+
   // ---- playback state ------------------------------------------------------------------
   // -> {type:'media', playing, w, h, ad, id, title, author, dur, pos}: drives PiP and the system
   // media controls. Sent when anything but the position changes, and on seeks.

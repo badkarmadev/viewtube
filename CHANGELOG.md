@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Shorts: after turning the phone to landscape and back, the video no longer stays shifted up with a black
+  band below it; the player is made to lay it out again.
+
 ## 1.0.1
 
 - **Pinch to fill** in full screen, as in the YouTube app: spread two fingers and the video fills the screen

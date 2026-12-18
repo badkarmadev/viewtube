@@ -65,10 +65,11 @@ m.youtube.com has no dislike button on Shorts at all, so ViewTube adds one, with
 dislikes through YouTube itself, from your account.
 
 **Voice-over translation** — [Voice Over Translation](https://github.com/ilyhalight/voice-over-translation)
-is built in: the "Перевести видео" bar at the top of the player gets a Russian (or other) voice-over from
-Yandex's video translation, turns the original down and can show translated subtitles. Its "⋮" opens the
-extension's own settings (language, voices, volume, subtitles). In portrait the bar is a compact column at the
-right edge of the player; in landscape and full screen it is VOT's usual bar at the top.
+is built in, at the left of the player's top bar: the microphone turns a Russian (or other) voice-over from
+Yandex's video translation on and off in one tap (blue for standard voices, Yandex orange-red for live ones),
+and the translate button next to it opens the voice picker (standard / live voices), subtitles and VOT's own
+settings. The original is turned down while the translation plays. VOT itself updates from its GitHub releases;
+a version that doesn't start is rolled back to the bundled one.
 
 **Auto-advancing Shorts** — when a Short ends, the next one starts instead of the same one again. The "Авто"
 toggle sits at the bottom of the Shorts buttons (red = on).

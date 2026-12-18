@@ -25,4 +25,5 @@
     <string name="app_update_short">Версия %1$s — скачать на GitHub</string>
     <string name="app_update_download">Скачать</string>
     <string name="app_update_later">Позже</string>
+    <string name="vot_updated">Переводчик VOT обновлён до %1$s</string>
 </resources>

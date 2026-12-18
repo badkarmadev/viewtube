@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0
+
+- **Translation in the player's top bar**, left of the player's own buttons: a microphone turns the
+  voice-over on and off in one tap (white off, yellow preparing, blue standard voices, Yandex orange-red live
+  voices, red error), and a translate button opens a short column: voice (VOT's standard / live voices
+  picker), subtitles, VOT's settings. VOT's own bar is hidden; it comes back by itself if a VOT release
+  changes its markup. The column stays up while open and VOT's menu opens under the top row, scrolling if
+  needed, so nothing hides behind the time or the progress bar.
+- Toasts while a translation is requested, ready, failed or turned off.
+- **VOT updates**: once a day the latest Voice Over Translation release is fetched from GitHub and used from
+  the next launch; a version that fails to start is dropped and the bundled one is used again.
+- Without the header button, VOT's bar sits at the middle of the left edge in portrait at 90% size, its
+  default place in landscape; a position chosen in VOT's settings is kept.
+- The loading screen animates like the YouTube app's: the big logo shrinks to the left and "ViewTube" slides
+  out beside it; the version sits over the loading bar.
+
 ## 1.1.1
 
 - The translation bar follows the orientation: in portrait it is a compact column at the right edge of the

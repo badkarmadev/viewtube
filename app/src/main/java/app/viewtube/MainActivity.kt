@@ -52,6 +52,7 @@ import app.viewtube.filters.FilterUpdateFlow
 import app.viewtube.media.MediaControls
 import app.viewtube.ryd.ReturnYouTubeDislike
 import app.viewtube.vot.GmXhr
+import app.viewtube.vot.VotUpdater
 import app.viewtube.sponsorblock.SponsorBlock
 import java.io.ByteArrayInputStream
 import org.json.JSONObject
@@ -73,6 +74,8 @@ class MainActivity : ComponentActivity() {
     }
     private var shortsPlaying = false
     private lateinit var gmXhr: GmXhr
+    private lateinit var votUpdater: VotUpdater
+    private var votRunning = ""
     private val sponsorBlock = SponsorBlock { id, segments ->
         web.evaluateJavascript("window.__vtSegments&&window.__vtSegments(${JSONObject.quote(id)},$segments)", null)
     }
@@ -234,6 +237,7 @@ class MainActivity : ComponentActivity() {
         sponsorBlock.release()
         dislikes.release()
         if (::gmXhr.isInitialized) gmXhr.release()
+        if (::votUpdater.isInitialized) votUpdater.dispose()
         networkBanner.stop()
         updateFlow.dispose()
         appUpdate.dispose()
@@ -296,6 +300,11 @@ class MainActivity : ComponentActivity() {
             }
             "theme" -> pageTheme.onPage(this, msg.optBoolean("dark"), msg.optString("mode"))
             "ryd" -> dislikes.request(msg.optString("id"))
+            "vot" -> votUpdater.onHealth(msg.optBoolean("ok"), msg.optString("v"))
+            // Voice Over Translation's progress (assets/vot/header.js), short texts only.
+            "toast" -> msg.optString("text").take(120).takeIf { it.isNotBlank() }?.let {
+                Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+            }
             "pip" -> if (pipSupported && !isInPipMode()) {
                 try { enterPictureInPictureMode(pipParams()) } catch (e: IllegalStateException) { Log.w(TAG, "PiP", e) }
             }
@@ -378,17 +387,20 @@ class MainActivity : ComponentActivity() {
      */
     private fun votScript(): String {
         fun asset(path: String) = assets.open(path).bufferedReader().use { it.readText() }
-        val vot = asset("vot/vot.user.js")
-        val votVersion = Regex("""@version\s+(\S+)""").find(vot)?.groupValues?.get(1) ?: "?"
-        val gm = asset("vot/gm.js")
-            .replace("__APP_VERSION__", BuildConfig.VERSION_NAME)
-            .replace("__VOT_VERSION__", votVersion)
+        val (vot, votVersion) = votUpdater.script()
+        votRunning = votVersion
+        if (votUpdater.takeJustUpdated(votVersion)) {
+            Toast.makeText(this, getString(R.string.vot_updated, votVersion), Toast.LENGTH_LONG).show()
+        }
+        fun withVersion(s: String) = s.replace("__APP_VERSION__", BuildConfig.VERSION_NAME).replace("__VOT_VERSION__", votVersion)
         // Hands VOT's settings store to vot/layout.js (button position by orientation). If a new
         // VOT release renames it, the bar simply stays where VOT puts it.
         val store = "var [settings, setSettings] = createStore(createDefaultSettings());"
         val patched = vot.replace(store, "$store __vtVotStore = { settings, setSettings };")
-        return "(function(){if(window.top!==window||window.__vtVot)return;window.__vtVot=1;\nlet __vtVotStore;\n" + gm +
-            "\nconst __vtRun=()=>{try{\n" + patched + "\n}catch(e){console.error('VOT',e)}\n" + asset("vot/layout.js") + "\n};\n" +
+        return "(function(){if(window.top!==window||window.__vtVot)return;window.__vtVot=1;\nlet __vtVotStore, __vtVotError = false;\n" +
+            withVersion(asset("vot/gm.js")) +
+            "\nconst __vtRun=()=>{try{\n" + patched + "\n}catch(e){__vtVotError=true;console.error('VOT',e)}\n" +
+            asset("vot/layout.js") + "\n" + asset("vot/header.js") + "\n" + withVersion(asset("vot/health.js")) + "\n};\n" +
             "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',__vtRun,{once:true});else __vtRun();\n})();"
     }
 
@@ -471,6 +483,7 @@ class MainActivity : ComponentActivity() {
             installEngineScript()
             // Lets media-bridge.js show its PiP button in the player.
             if (pipSupported) WebViewCompat.addDocumentStartJavaScript(web, "window.__vtPipOk=true;", ALLOWED_ORIGINS)
+            votUpdater = VotUpdater(this)
             WebViewCompat.addDocumentStartJavaScript(web, votScript(), ALLOWED_ORIGINS)
         } else {
             Log.w(TAG, "DOCUMENT_START_SCRIPT not supported, falling back to onPageStarted injection")
@@ -536,6 +549,7 @@ class MainActivity : ComponentActivity() {
                 if (isYouTubeHost(Uri.parse(url).host.orEmpty())) {
                     updateFlow.scheduleCheck(UPDATE_CHECK_DELAY_MS)
                     appUpdate.scheduleCheck(APP_UPDATE_CHECK_DELAY_MS)
+                    if (votRunning.isNotEmpty()) votUpdater.scheduleCheck(VOT_UPDATE_CHECK_DELAY_MS, votRunning)
                 }
             }
 
@@ -652,6 +666,7 @@ class MainActivity : ComponentActivity() {
         private val UPDATE_CHECK_DELAY_MS = if (BuildConfig.DEBUG) 8_000L else 30_000L
         /** After the filter check, so the two dialogs do not land at once. */
         private val APP_UPDATE_CHECK_DELAY_MS = if (BuildConfig.DEBUG) 12_000L else 45_000L
+        private val VOT_UPDATE_CHECK_DELAY_MS = if (BuildConfig.DEBUG) 20_000L else 90_000L
 
         private val ALLOWED_ORIGINS = setOf(
             "https://m.youtube.com",

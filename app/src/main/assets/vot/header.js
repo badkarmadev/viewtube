@@ -4,6 +4,8 @@
 // subtitles, VOT's menu), and the microphone next to it turns translation on and off. Each one
 // presses the matching button of VOT's own bar, which is hidden while this works, so VOT keeps
 // doing everything itself (state, voices, settings).
+// On Shorts the same two buttons ("Перевод", "Озвучка") go to the top of the Shorts action bar
+// (like, dislike, comments…), and the column opens to the left of "Перевод".
 // Only VOT's public markup is used (class names and aria-labels of its bar). If a VOT release
 // changes it, the header button is not added and VOT's own bar stays visible, as without this file.
 (() => {
@@ -85,15 +87,20 @@
     // The menu hangs under the player's top row, next to the header button, instead of where VOT
     // puts it for its bar (centred on the left edge in portrait, where its lower part went under the
     // time and the progress bar); taller than the player allows, it scrolls.
-    '.vot-overlay.vot-overlay__segmented-button-menu{top:52px!important;bottom:auto!important;left:56px!important;' +
-    'right:auto!important;transform:none!important;scale:1!important;' +
-    'max-height:calc(var(--vot-container-height,216px) - 60px)!important;overflow-y:auto!important;' +
+    // On Shorts it hangs at the top left, clear of the action bar on the right.
+    '.vot-overlay.vot-overlay__segmented-button-menu{top:var(--vt-top)!important;bottom:auto!important;left:var(--vt-left)!important;' +
+    'right:auto!important;transform:none!important;scale:1!important;max-width:var(--vt-width,none)!important;' +
+    'max-height:calc(var(--vot-container-height,216px) - var(--vt-top) - var(--vt-bottom))!important;overflow-y:auto!important;' +
     'overscroll-behavior:contain;z-index:2147483647!important}' +
     '.vot-overlay__segmented-button-menu .vot-menu{max-height:none!important}' +
-    // VOT's voice picker (standard / live voices), opened from the header column, in the same place.
-    '.vot-voice-popover{position:absolute!important;top:52px!important;left:56px!important;right:auto!important;' +
+    // VOT's voice picker (standard / live voices), opened from the column, in the same place.
+    '.vot-voice-popover{position:absolute!important;top:var(--vt-top)!important;left:var(--vt-left)!important;right:auto!important;' +
     'bottom:auto!important;transform:none!important;z-index:2147483647!important;visibility:visible!important;' +
-    'opacity:1!important;pointer-events:auto!important}';
+    'opacity:1!important;pointer-events:auto!important;max-width:var(--vt-width,none)!important}';
+  const PLACE_CSS = {
+    watch: ':host{--vt-top:52px;--vt-left:56px;--vt-bottom:8px}',
+    shorts: ':host{--vt-top:64px;--vt-left:8px;--vt-bottom:96px;--vt-width:calc(100% - 84px)}',
+  };
   const hideBar = (on) => {
     const r = votRoot();
     if (!r) return;
@@ -101,17 +108,20 @@
     if (on && !st) {
       st = document.createElement('style');
       st.className = 'vt-vot-header';
-      st.textContent = HIDE_CSS;
       r.appendChild(st);
-    } else if (!on && st) st.remove();
+    } else if (!on && st) { st.remove(); return; }
+    if (!on) return;
+    const css = HIDE_CSS + PLACE_CSS[mode];
+    if (st.textContent !== css) st.textContent = css;
   };
 
   // ---- header button and its column ------------------------------------------------------
   const BTN = 'width:48px;height:48px;padding:12px;margin:0;border:0;background:none;color:#fff;display:flex;' +
     'align-items:center;justify-content:center;cursor:pointer;flex:none;position:relative';
-  let wrap = null;
+  let wrap = null; // everything of ours: the header group (watch) or the Shorts action bar
   let tray = null;
   let open = false;
+  let mode = 'watch'; // or 'shorts'
 
   // The player toggles its controls on any tap and may swallow the click after a touch: buttons
   // act on the touch itself and keep their events to themselves (as the PiP button does).
@@ -132,6 +142,11 @@
   const setOpen = (on) => {
     open = on;
     if (tray) tray.style.display = on ? 'flex' : 'none';
+    const main = wrap && wrap.querySelector('.vt-vot-button');
+    if (mode === 'shorts') {
+      if (main) main.style.outline = on ? '2px solid rgba(255,255,255,.6)' : '';
+      return;
+    }
     // The top row is a layer of its own (z-index 2) and the bottom controls (time, progress bar)
     // come later at the same level: they would take the taps on the column's lower part. While the
     // column is open the top row is lifted above them.
@@ -140,7 +155,7 @@
     // The player hides its controls (visibility) a couple of seconds after the last touch it saw,
     // and it doesn't see touches on these buttons: the open column stays visible on its own.
     if (wrap) wrap.style.visibility = on ? 'visible' : '';
-    if (wrap) wrap.firstChild.style.background = on ? 'rgba(255,255,255,.15)' : 'none';
+    if (main) main.style.background = on ? 'rgba(255,255,255,.15)' : 'none';
   };
 
   // Presses a VOT button the way its keyboard handler does (Enter): that path toggles translation
@@ -162,6 +177,63 @@
     return b;
   };
 
+  const makeTray = (pos) => {
+    const t = document.createElement('div');
+    t.className = 'vt-vot-tray';
+    t.style.cssText = pos + ';z-index:1000;display:none;flex-direction:column;' +
+      'background:rgba(0,0,0,.72);border-radius:24px;padding:2px 0';
+    t.appendChild(item('voices', 'Голос перевода', () => { setOpen(false); press('voices'); }));
+    t.appendChild(item('subtitles', 'Субтитры', () => press('subtitles')));
+    t.appendChild(item('menu', 'Настройки перевода', () => { press('menu'); setOpen(false); }));
+    for (const ev of ['touchstart', 'touchend', 'click', 'pointerdown']) t.addEventListener(ev, (e) => e.stopPropagation());
+    return t;
+  };
+
+  // ---- Shorts: two buttons at the top of the action bar, built like its own (as "Авто") ----
+  const shortsAction = (bar, like, cls, iconName, text, action) => {
+    const likeButton = like.querySelector('button');
+    const likeLabel = like.querySelector('.ytSpecButtonShapeWithLabelLabel');
+    const likeSpan = likeLabel && likeLabel.querySelector('span');
+    const box = document.createElement('div');
+    box.className = 'vt-vot-short ' + like.className.split(' ').filter((c) => /ActionButton/.test(c)).join(' ');
+    box.style.position = 'relative';
+    const label = document.createElement('label');
+    label.className = like.querySelector('label') ? like.querySelector('label').className : '';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls + ' ' + (likeButton ? likeButton.className : '');
+    b.setAttribute('aria-label', text);
+    b.style.color = '#fff';
+    const iconBox = document.createElement('div');
+    iconBox.className = likeButton && likeButton.firstElementChild ? likeButton.firstElementChild.className : '';
+    iconBox.style.cssText = 'display:flex;align-items:center;justify-content:center';
+    iconBox.appendChild(icon(iconName));
+    b.appendChild(iconBox);
+    const lab = document.createElement('div');
+    lab.className = likeLabel ? likeLabel.className : '';
+    const span = document.createElement('span');
+    span.className = likeSpan ? likeSpan.className : '';
+    span.setAttribute('role', 'text');
+    span.textContent = text;
+    lab.appendChild(span);
+    label.append(b, lab);
+    box.appendChild(label);
+    onTap(b, action);
+    return box;
+  };
+  const buildShorts = (bar, like) => {
+    wrap = document.createElement('div');
+    wrap.className = 'vt-vot-header vt-vot-shorts';
+    wrap.style.cssText = 'display:contents';
+    const tr = shortsAction(bar, like, 'vt-vot-button', 'translate', 'Перевод', () => setOpen(!open));
+    tray = makeTray('position:absolute;right:calc(100% + 8px);top:0');
+    tr.appendChild(tray);
+    const mic = shortsAction(bar, like, 'vt-vot-translate', 'voice', 'Озвучка', () => { setOpen(false); press('translate'); });
+    wrap.append(tr, mic);
+    bar.insertBefore(wrap, bar.firstChild);
+    setOpen(false);
+  };
+
   const build = (top) => {
     wrap = document.createElement('div');
     wrap.className = 'vt-vot-header';
@@ -176,20 +248,9 @@
     main.title = 'Закадровый перевод';
     main.style.cssText = BTN + ';border-radius:50%';
     main.appendChild(icon('translate'));
-    const dot = document.createElement('span');
-    dot.className = 'vt-vot-dot';
-    dot.style.cssText = 'position:absolute;right:9px;top:9px;width:8px;height:8px;border-radius:50%;display:none';
-    main.appendChild(dot);
     onTap(main, () => setOpen(!open));
 
-    tray = document.createElement('div');
-    tray.className = 'vt-vot-tray';
-    tray.style.cssText = 'position:absolute;left:0;top:48px;z-index:1000;display:none;flex-direction:column;' +
-      'background:rgba(0,0,0,.72);border-radius:24px;padding:2px 0';
-    tray.appendChild(item('voices', 'Голос перевода', () => { setOpen(false); press('voices'); }));
-    tray.appendChild(item('subtitles', 'Субтитры', () => press('subtitles')));
-    tray.appendChild(item('menu', 'Настройки перевода', () => { press('menu'); setOpen(false); }));
-    for (const ev of ['touchstart', 'touchend', 'click', 'pointerdown']) tray.addEventListener(ev, (e) => e.stopPropagation());
+    tray = makeTray('position:absolute;left:0;top:48px');
 
     // Translation on/off sits right next to it: one tap, no menu.
     const toggle = item('translate', 'Перевести видео', () => { setOpen(false); press('translate'); });
@@ -240,13 +301,11 @@
     const status = bar && (bar.dataset.loading === 'true' ? 'loading' : bar.dataset.status);
     const label0 = (t && t.textContent.trim()) || '';
     const color = (status === 'success' && /жив|live/i.test(label0) ? COLORS.live : COLORS[status]) || '';
-    const dot = wrap.querySelector('.vt-vot-dot');
-    dot.style.display = 'none'; // the microphone next to it shows the state now
-    dot.style.background = color;
     const tb = wrap.querySelector('.vt-vot-translate');
     tb.style.color = color || '#fff';
+    if (mode === 'shorts') tb.style.background = color ? 'rgba(255,255,255,.2)' : '';
     const label = (t && t.textContent.trim()) || 'Перевести видео';
-    const video = new URLSearchParams(location.search).get('v') || '';
+    const video = location.pathname + (new URLSearchParams(location.search).get('v') || '');
     if (video !== lastVideo) { lastVideo = video; lastStatus = null; }
     announce(status || 'none', label);
     tb.title = label;
@@ -262,16 +321,31 @@
     }
   };
 
+  const drop = () => {
+    if (wrap && wrap.isConnected) wrap.remove();
+    wrap = null; tray = null; open = false;
+  };
   const tick = () => {
-    const top = document.querySelector('#player-container-id .player-controls-top');
-    const ok = location.pathname === '/watch' && top && supported();
-    if (!ok) {
-      if (wrap && !wrap.isConnected) { wrap = null; tray = null; }
-      hideBar(false);
-      return;
-    }
-    if (!wrap || !wrap.isConnected) build(top);
-    place(top);
+    if (!supported()) { drop(); hideBar(false); return; }
+    if (location.pathname === '/watch') {
+      const top = document.querySelector('#player-container-id .player-controls-top');
+      if (!top) { drop(); hideBar(false); return; }
+      if (mode !== 'watch' || (wrap && wrap.parentElement !== top)) drop();
+      mode = 'watch';
+      if (!wrap) build(top);
+      place(top);
+    } else if (location.pathname.startsWith('/shorts/')) {
+      // The action bar of the Short on screen (each Short has its own).
+      const bar = [...document.querySelectorAll('reel-action-bar-view-model')].find((b) => {
+        const r = b.getBoundingClientRect();
+        return r.height > 0 && r.top < innerHeight && r.bottom > 0;
+      });
+      const like = bar && bar.querySelector('like-button-view-model');
+      if (!like) { drop(); hideBar(false); return; }
+      if (mode !== 'shorts' || (wrap && wrap.parentElement !== bar)) drop();
+      mode = 'shorts';
+      if (!wrap) buildShorts(bar, like);
+    } else { drop(); hideBar(false); return; }
     hideBar(true);
     keepRow();
     guardMenu();

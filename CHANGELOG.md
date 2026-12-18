@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Shorts get the same translation buttons, "Перевод" (voice, subtitles, settings) and "Озвучка"
+  (on/off, coloured by state), at the top of the Shorts action bar.
+
 ## 1.2.0
 
 - **Translation in the player's top bar**, left of the player's own buttons: a microphone turns the

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- Shorts: the translation buttons moved to the bottom of the action bar, right above "Авто".
+
 ## 1.2.2
 
 - The picture-in-picture button is back on the right, next to the player's own buttons, on players

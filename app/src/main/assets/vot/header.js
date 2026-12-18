@@ -4,8 +4,8 @@
 // subtitles, VOT's menu), and the microphone next to it turns translation on and off. Each one
 // presses the matching button of VOT's own bar, which is hidden while this works, so VOT keeps
 // doing everything itself (state, voices, settings).
-// On Shorts the same two buttons ("Перевод", "Озвучка") go to the top of the Shorts action bar
-// (like, dislike, comments…), and the column opens to the left of "Перевод".
+// On Shorts the same two buttons ("Перевод", "Озвучка") go to the bottom of the Shorts action bar
+// (like, dislike, comments…), right above "Авто",, and the column opens to the left of "Перевод".
 // Only VOT's public markup is used (class names and aria-labels of its bar). If a VOT release
 // changes it, the header button is not added and VOT's own bar stays visible, as without this file.
 (() => {
@@ -230,7 +230,7 @@
     tr.appendChild(tray);
     const mic = shortsAction(bar, like, 'vt-vot-translate', 'voice', 'Озвучка', () => { setOpen(false); press('translate'); });
     wrap.append(tr, mic);
-    bar.insertBefore(wrap, bar.firstChild);
+    bar.appendChild(wrap);
     setOpen(false);
   };
 
@@ -352,6 +352,9 @@
       if (mode !== 'shorts' || (wrap && wrap.parentElement !== bar)) drop();
       mode = 'shorts';
       if (!wrap) buildShorts(bar, like);
+      // At the bottom of the bar, right above "Авто" (js/shorts-auto.js), which may come later.
+      const auto = bar.querySelector(':scope > .vt-shorts-auto');
+      if (auto ? wrap.nextElementSibling !== auto : wrap !== bar.lastElementChild) bar.insertBefore(wrap, auto);
     } else { drop(); hideBar(false); return; }
     hideBar(true);
     keepRow();

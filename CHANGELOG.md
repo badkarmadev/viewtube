@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- The translation bar follows the orientation: in portrait it is a compact column at the right edge of the
+  player, in landscape and full screen VOT's usual bar at the top.
+
 ## 1.1.0
 
 - **Voice-over translation**: [Voice Over Translation](https://github.com/ilyhalight/voice-over-translation)

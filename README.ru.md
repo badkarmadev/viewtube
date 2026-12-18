@@ -155,6 +155,14 @@ VOT. Юзерскрипту нужен менеджер (Tampermonkey и т. п.
 (`sendErrorReports=false`), включить можно в его настройках. В окне PiP панель и субтитры VOT скрыты, звук
 перевода продолжает играть.
 
+Положение панели ([vot/layout.js](app/src/main/assets/vot/layout.js)): в портретной ориентации плеер низкий,
+и горизонтальная панель VOT закрывает его середину, поэтому там она ставится компактным столбцом по центру
+правого края (`buttonPos = rightCenter`); в альбомной и полноэкранном — обычная панель сверху (`default`).
+Настройку меняет само хранилище VOT: при загрузке приложение дописывает к строке
+`var [settings, setSettings] = createStore(...)` передачу этого хранилища своему скрипту. Если в новой версии
+VOT строка изменится, панель просто останется там, где её ставит VOT. Перетащенная вручную панель остаётся на
+месте до следующего поворота.
+
 **Дизлайки** ([ReturnYouTubeDislike.kt](app/src/main/java/app/viewtube/ryd/ReturnYouTubeDislike.kt),
 [dislikes.js](app/src/main/assets/js/dislikes.js)): число дизлайков из
 [Return YouTube Dislike](https://returnyoutubedislike.com) — архив публичных счётчиков до 2021 года плюс

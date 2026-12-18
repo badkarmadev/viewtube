@@ -383,8 +383,12 @@ class MainActivity : ComponentActivity() {
         val gm = asset("vot/gm.js")
             .replace("__APP_VERSION__", BuildConfig.VERSION_NAME)
             .replace("__VOT_VERSION__", votVersion)
-        return "(function(){if(window.top!==window||window.__vtVot)return;window.__vtVot=1;\n" + gm +
-            "\nconst __vtRun=()=>{try{\n" + vot + "\n}catch(e){console.error('VOT',e)}};\n" +
+        // Hands VOT's settings store to vot/layout.js (button position by orientation). If a new
+        // VOT release renames it, the bar simply stays where VOT puts it.
+        val store = "var [settings, setSettings] = createStore(createDefaultSettings());"
+        val patched = vot.replace(store, "$store __vtVotStore = { settings, setSettings };")
+        return "(function(){if(window.top!==window||window.__vtVot)return;window.__vtVot=1;\nlet __vtVotStore;\n" + gm +
+            "\nconst __vtRun=()=>{try{\n" + patched + "\n}catch(e){console.error('VOT',e)}\n" + asset("vot/layout.js") + "\n};\n" +
             "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',__vtRun,{once:true});else __vtRun();\n})();"
     }
 

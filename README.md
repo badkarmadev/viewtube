@@ -67,7 +67,8 @@ dislikes through YouTube itself, from your account.
 **Voice-over translation** — [Voice Over Translation](https://github.com/ilyhalight/voice-over-translation)
 is built in: the "Перевести видео" bar at the top of the player gets a Russian (or other) voice-over from
 Yandex's video translation, turns the original down and can show translated subtitles. Its "⋮" opens the
-extension's own settings (language, voices, volume, subtitles).
+extension's own settings (language, voices, volume, subtitles). In portrait the bar is a compact column at the
+right edge of the player; in landscape and full screen it is VOT's usual bar at the top.
 
 **Auto-advancing Shorts** — when a Short ends, the next one starts instead of the same one again. The "Авто"
 toggle sits at the bottom of the Shorts buttons (red = on).

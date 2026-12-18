@@ -51,6 +51,7 @@ import app.viewtube.adblock.AdBlockEngine
 import app.viewtube.filters.FilterUpdateFlow
 import app.viewtube.media.MediaControls
 import app.viewtube.ryd.ReturnYouTubeDislike
+import app.viewtube.vot.GmXhr
 import app.viewtube.sponsorblock.SponsorBlock
 import java.io.ByteArrayInputStream
 import org.json.JSONObject
@@ -71,6 +72,7 @@ class MainActivity : ComponentActivity() {
         web.evaluateJavascript("window.__vtVotes&&window.__vtVotes(${JSONObject.quote(id)},$likes,$dislikes)", null)
     }
     private var shortsPlaying = false
+    private lateinit var gmXhr: GmXhr
     private val sponsorBlock = SponsorBlock { id, segments ->
         web.evaluateJavascript("window.__vtSegments&&window.__vtSegments(${JSONObject.quote(id)},$segments)", null)
     }
@@ -231,6 +233,7 @@ class MainActivity : ComponentActivity() {
         media.release()
         sponsorBlock.release()
         dislikes.release()
+        if (::gmXhr.isInitialized) gmXhr.release()
         networkBanner.stop()
         updateFlow.dispose()
         appUpdate.dispose()
@@ -368,6 +371,23 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
+    /**
+     * Voice Over Translation (assets/vot, MIT, github.com/ilyhalight/voice-over-translation) with
+     * the userscript-manager API it needs (assets/vot/gm.js), top frame only, run once the DOM is
+     * there, as a userscript manager would.
+     */
+    private fun votScript(): String {
+        fun asset(path: String) = assets.open(path).bufferedReader().use { it.readText() }
+        val vot = asset("vot/vot.user.js")
+        val votVersion = Regex("""@version\s+(\S+)""").find(vot)?.groupValues?.get(1) ?: "?"
+        val gm = asset("vot/gm.js")
+            .replace("__APP_VERSION__", BuildConfig.VERSION_NAME)
+            .replace("__VOT_VERSION__", votVersion)
+        return "(function(){if(window.top!==window||window.__vtVot)return;window.__vtVot=1;\n" + gm +
+            "\nconst __vtRun=()=>{try{\n" + vot + "\n}catch(e){console.error('VOT',e)}};\n" +
+            "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',__vtRun,{once:true});else __vtRun();\n})();"
+    }
+
     private fun installEngineScript() {
         if (!documentStartInstalled) return
         engineScript?.remove()
@@ -447,14 +467,24 @@ class MainActivity : ComponentActivity() {
             installEngineScript()
             // Lets media-bridge.js show its PiP button in the player.
             if (pipSupported) WebViewCompat.addDocumentStartJavaScript(web, "window.__vtPipOk=true;", ALLOWED_ORIGINS)
+            WebViewCompat.addDocumentStartJavaScript(web, votScript(), ALLOWED_ORIGINS)
         } else {
             Log.w(TAG, "DOCUMENT_START_SCRIPT not supported, falling back to onPageStarted injection")
         }
 
         // Playback state from media-bridge.js (rotation, Picture-in-Picture).
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(web, "ViewTubeNative", ALLOWED_ORIGINS) { _, message, _, isMainFrame, _ ->
-                if (isMainFrame) message.data?.let { onPageMessage(it) }
+            gmXhr = GmXhr(web.settings.userAgentString)
+            WebViewCompat.addWebMessageListener(web, "ViewTubeNative", ALLOWED_ORIGINS) { _, message, _, isMainFrame, replyProxy ->
+                if (!isMainFrame) return@addWebMessageListener
+                val data = message.data ?: return@addWebMessageListener
+                if (data.startsWith("{\"type\":\"gmxhr")) {
+                    // Voice Over Translation's cross-origin requests (assets/vot/gm.js).
+                    val msg = try { JSONObject(data) } catch (_: Exception) { return@addWebMessageListener }
+                    gmXhr.onMessage(msg) { reply -> runOnUiThread { if (!isDestroyed) replyProxy.postMessage(reply) } }
+                } else {
+                    onPageMessage(data)
+                }
             }
         }
 

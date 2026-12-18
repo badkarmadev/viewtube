@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- **Voice-over translation**: [Voice Over Translation](https://github.com/ilyhalight/voice-over-translation)
+  1.12.10 is built in. Press "Перевести видео" at the top of the player for a voice-over from Yandex's video
+  translation, with the original turned down and optional translated subtitles. The app makes its
+  cross-origin requests, for an allow-list of hosts. Its error reports are off by default.
+- In picture-in-picture the translation bar and subtitles are hidden; the translated audio keeps playing.
+
 ## 1.0.2
 
 - Shorts: after turning the phone to landscape and back, the video no longer stays shifted up with a black

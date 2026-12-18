@@ -246,6 +246,8 @@
 
   const PIP_CSS = [
     'html.vt-pip,html.vt-pip body{overflow:hidden!important;background:#000!important}',
+    // Voice Over Translation's buttons and subtitles (the translated audio keeps playing).
+    'html.vt-pip vot-shadow-host{display:none!important}',
     'html.vt-pip #player-container-id{position:fixed!important;inset:0!important;top:0!important;width:100vw!important;' +
       'height:100vh!important;max-height:none!important;z-index:2147483647!important;background:#000!important;' +
       'transform:none!important;margin:0!important;padding:0!important}',

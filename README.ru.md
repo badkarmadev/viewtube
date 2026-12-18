@@ -23,6 +23,7 @@ assets/
   js/dislikes.js                        ← Return YouTube Dislike, кнопка дизлайка в Shorts
   js/shorts-auto.js                     ← автопереключение Shorts
   js/theme.js                           ← тема страницы для приложения и CSS
+  vot/vot.user.js, vot/gm.js            ← Voice Over Translation и API менеджера юзерскриптов для него
   js/fullscreen-zoom.js                 ← жест «растянуть на весь экран» в полноэкранном режиме
 ```
 
@@ -139,6 +140,21 @@ WebView, ни полноэкранному view, который WebView созд
 концовка, предпросмотр, завязка, отвлечённые темы, не музыка. Пропускаются только первые три. Работает и в фоне. Данные SponsorBlock распространяются по CC BY-NC-SA 4.0. Своих отправок
 (новые сегменты, голоса, счётчик просмотров) приложение не делает.
 
+**Закадровый перевод** ([vot/](app/src/main/assets/vot), [GmXhr.kt](app/src/main/java/app/viewtube/vot/GmXhr.kt)):
+встроен юзерскрипт [Voice Over Translation](https://github.com/ilyhalight/voice-over-translation) 1.12.10
+(MIT) в том виде, в каком его выпускают авторы. Сверху в плеере появляется панель «Перевести видео»: перевод
+делает Яндекс, оригинал приглушается, можно включить переведённые субтитры; «⋮» открывает настройки самого
+VOT. Юзерскрипту нужен менеджер (Tampermonkey и т. п.), его роль играет `gm.js`: `GM_info`, `GM_addStyle`,
+`GM_xmlhttpRequest`/`GM.xmlHttpRequest`. Настройки VOT хранит в `localStorage` страницы (его собственный
+запасной вариант). Запросы к API Яндекса и прокси VOT странице запрещает CORS, поэтому их выполняет
+приложение: страница шлёт `{type:'gmxhr'}` в `ViewTubeNative`, `GmXhr.kt` делает запрос и отвечает в тот же
+канал (тело в base64). Разрешены только HTTPS и хосты из `@connect` VOT, нужные для YouTube; куки
+добавляются только к youtube.com. Скрипт ставится отдельным document-start скриптом, только в верхний фрейм,
+и запускается после DOMContentLoaded, как у менеджера. Поскольку менеджер не Tampermonkey/Violentmonkey, VOT
+сам включает режим прокси (`vot-worker.eu.cc`). Отчёты об ошибках авторам VOT по умолчанию выключены
+(`sendErrorReports=false`), включить можно в его настройках. В окне PiP панель и субтитры VOT скрыты, звук
+перевода продолжает играть.
+
 **Дизлайки** ([ReturnYouTubeDislike.kt](app/src/main/java/app/viewtube/ryd/ReturnYouTubeDislike.kt),
 [dislikes.js](app/src/main/assets/js/dislikes.js)): число дизлайков из
 [Return YouTube Dislike](https://returnyoutubedislike.com) — архив публичных счётчиков до 2021 года плюс
@@ -217,3 +233,6 @@ APK: `app/build/outputs/apk/release/app-release.apk`. Если в корне п�
 
 `scriptlets.corelibs.json` (AdguardTeam/Scriptlets) и правила из AdguardTeam/AdguardFilters и uBlockOrigin/uAssets
 распространяются по **GPL-3.0**; приложение, которое их содержит, при распространении тоже должно идти под GPL-3.0.
+
+[Voice Over Translation](https://github.com/ilyhalight/voice-over-translation) (`assets/vot/vot.user.js`) — **MIT**,
+© sodapng, ilyhalight; текст лицензии лежит рядом, в [`assets/vot/LICENSE`](app/src/main/assets/vot/LICENSE).

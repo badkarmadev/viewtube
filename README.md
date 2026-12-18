@@ -7,7 +7,7 @@
 <p align="center">
   YouTube for Android without ads: the real m.youtube.com in a full-screen WebView,<br>
   cleaned up with AdGuard Scriptlets and filters plus uBlock Origin rules, the way ad blockers do it in a browser.<br>
-  Picture-in-picture, background play with the screen off, SponsorBlock, dislikes and auto-advancing Shorts on top.
+  Picture-in-picture, background play with the screen off, SponsorBlock, dislikes, voice-over translation and auto-advancing Shorts on top.
 </p>
 
 <p align="center">
@@ -63,6 +63,11 @@ categories are marked on the progress bar ① in the extension's colours (intro,
 **Dislikes** — the dislike count from [Return YouTube Dislike](https://returnyoutubedislike.com) on the watch page ③.
 m.youtube.com has no dislike button on Shorts at all, so ViewTube adds one, with the count; pressing it
 dislikes through YouTube itself, from your account.
+
+**Voice-over translation** — [Voice Over Translation](https://github.com/ilyhalight/voice-over-translation)
+is built in: the "Перевести видео" bar at the top of the player gets a Russian (or other) voice-over from
+Yandex's video translation, turns the original down and can show translated subtitles. Its "⋮" opens the
+extension's own settings (language, voices, volume, subtitles).
 
 **Auto-advancing Shorts** — when a Short ends, the next one starts instead of the same one again. The "Авто"
 toggle sits at the bottom of the Shorts buttons (red = on).
@@ -142,6 +147,7 @@ The app checks GitHub for a new release once a day and offers it in a dialog and
 | [`media/`](app/src/main/java/app/viewtube/media) | `MediaControls` (MediaSession, MediaStyle notification), `MediaPlaybackService` (foreground service) |
 | [`PlaybackContainer.kt`](app/src/main/java/app/viewtube/PlaybackContainer.kt) | Keeps the WebView "visible" while a video is open, so playback survives the screen going off |
 | [`sponsorblock/SponsorBlock.kt`](app/src/main/java/app/viewtube/sponsorblock/SponsorBlock.kt) | Segments by SHA-256 prefix of the video id, cached |
+| [`vot/GmXhr.kt`](app/src/main/java/app/viewtube/vot/GmXhr.kt), [`assets/vot`](app/src/main/assets/vot) | Voice Over Translation (the userscript as released), the userscript-manager API it needs (`gm.js`), and its cross-origin requests made by the app for an allow-list of hosts |
 | [`ryd/ReturnYouTubeDislike.kt`](app/src/main/java/app/viewtube/ryd/ReturnYouTubeDislike.kt) | Like / dislike counts, cached |
 | [`BrowserIdentity.kt`](app/src/main/java/app/viewtube/BrowserIdentity.kt) | User agent and client hints of Chrome for Android, so Google sign-in works |
 | [`PageTheme.kt`](app/src/main/java/app/viewtube/PageTheme.kt), [`SplashOverlay.kt`](app/src/main/java/app/viewtube/SplashOverlay.kt) | Theme from the page; the loading screen |
@@ -158,6 +164,8 @@ the filter list hosts and the npm registry (rule updates, once a day), `api.gith
 `sponsor.ajay.app` (asked by the first 4 characters of the SHA-256 of the video id, so it doesn't learn
 which video you watch) and `returnyoutubedislikeapi.com` (asked by video id). ViewTube sends no segments,
 votes or view counts to SponsorBlock or Return YouTube Dislike.
+Only when you press "Перевести видео", Voice Over Translation sends the video's address to Yandex's video
+translation, through its authors' proxy (`vot-worker.eu.cc`). Its error reports to the authors are off by default.
 
 ## Build from source
 
@@ -184,6 +192,7 @@ ViewTube is released under the [GPL-3.0](LICENSE), because it bundles GPL-3.0 co
 | AdGuard rules | [AdguardTeam/AdguardFilters](https://github.com/AdguardTeam/AdguardFilters) | GPL-3.0 |
 | uBlock Origin rules | [uBlockOrigin/uAssets](https://github.com/uBlockOrigin/uAssets) | GPL-3.0 |
 | Skip segments | [SponsorBlock](https://sponsor.ajay.app) database, fetched at run time | CC BY-NC-SA 4.0 |
+| Voice-over translation (`assets/vot/vot.user.js`) | [ilyhalight/voice-over-translation](https://github.com/ilyhalight/voice-over-translation) 1.12.10 | MIT |
 | Like / dislike counts | [Return YouTube Dislike](https://returnyoutubedislike.com) API, fetched at run time | the API's terms of use |
 | AndroidX Core, Activity, WebKit | [Android Jetpack](https://developer.android.com/jetpack) | Apache 2.0 |
 

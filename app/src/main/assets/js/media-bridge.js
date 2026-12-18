@@ -190,7 +190,16 @@
   const addPipButton = () => {
     if (!window.__vtPipOk || !onWatch()) return;
     const top = document.querySelector('#player-container-id .player-controls-top');
-    if (!top || top.querySelector('.vt-pip-button')) return;
+    if (!top) return;
+    // Newer players stretch the top row across the player (title on the left, their buttons in a
+    // right-hand group): the button joins that group. Older ones pin the whole row to the right.
+    const right = top.querySelector(':scope > .player-controls-top-right');
+    const home = right || top;
+    const old = top.querySelector('.vt-pip-button');
+    if (old) {
+      if (old.parentElement !== home) home.insertBefore(old, home.firstChild);
+      return;
+    }
     const b = document.createElement('button');
     b.className = 'vt-pip-button';
     b.type = 'button';
@@ -213,7 +222,7 @@
     for (const ev of ['touchstart', 'mousedown', 'pointerdown', 'pointerup', 'mouseup']) b.addEventListener(ev, stop);
     b.addEventListener('touchend', fire);
     b.addEventListener('click', fire);
-    top.insertBefore(b, top.firstChild);
+    home.insertBefore(b, home.firstChild);
   };
   setInterval(addPipButton, 700);
 

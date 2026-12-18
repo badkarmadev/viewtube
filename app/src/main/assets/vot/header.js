@@ -262,6 +262,13 @@
   };
 
   const place = (top) => {
+    // Newer players stretch the top row across the player, title on the left: the buttons simply
+    // come first in that row and the title moves over.
+    if (top.querySelector(':scope > .player-controls-top-right')) {
+      if (wrap.style.position !== 'relative') { wrap.style.position = 'relative'; wrap.style.left = ''; wrap.style.flex = 'none'; }
+      return;
+    }
+    if (wrap.style.position !== 'absolute') { wrap.style.position = 'absolute'; wrap.style.flex = ''; }
     const layer = top.parentElement && top.parentElement.closest('.player-controls-content') || document.getElementById('movie_player');
     if (!layer) return;
     const left = Math.round(layer.getBoundingClientRect().left - top.getBoundingClientRect().left + 4);

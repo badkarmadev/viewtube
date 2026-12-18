@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- The picture-in-picture button is back on the right, next to the player's own buttons, on players
+  whose top bar spans the whole width (title on the left); the translation buttons come first in that
+  bar and no longer overlap it.
+
 ## 1.2.1
 
 - Shorts get the same translation buttons, "Перевод" (voice, subtitles, settings) and "Озвучка"
